@@ -146,3 +146,11 @@ gcloud.json
 **/.sentryclirc
 
 keys.json
+# Local customizations
+docker/.dockerignore
+docker/Dockerfile.realtime-ipv4
+docker/disable-analytics.sh
+docker/docker-compose.yml.backup-*
+docker/generate-jwt-tokens.py
+docker/generate-secrets.sh
+scripts/start-auth.sh
