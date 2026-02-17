@@ -119,6 +119,7 @@ services:
       GOTRUE_JWT_SECRET: ${JWT_SECRET}
 
       GOTRUE_EXTERNAL_EMAIL_ENABLED: ${ENABLE_EMAIL_SIGNUP}
+      GOTRUE_EXTERNAL_EMAIL_ALLOWED_DOMAINS: bryantconsultants.com
       GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: ${ENABLE_ANONYMOUS_USERS}
       GOTRUE_MAILER_AUTOCONFIRM: ${ENABLE_EMAIL_AUTOCONFIRM}
 
@@ -186,7 +187,7 @@ services:
   realtime:
     # This container name looks inconsistent but is correct because realtime constructs tenant id by parsing the subdomain
     container_name: realtime-dev.supabase-realtime
-    image: supabase/realtime:v2.34.47-ipv4
+    image: supabase/realtime:v2.76.1
     restart: unless-stopped
     depends_on:
       db:
@@ -194,6 +195,10 @@ services:
         condition: service_healthy
       analytics:
         condition: service_healthy
+    volumes:
+      # Patched runtime.exs: changed socket_opts from [:inet6] to [:inet]
+      # because this host has no IPv6 kernel support (:eafnosupport)
+      - ./volumes/realtime/runtime.exs:/app/releases/2.76.1/runtime.exs:Z
     healthcheck:
       test:
         [
@@ -223,6 +228,7 @@ services:
       SECRET_KEY_BASE: ${SECRET_KEY_BASE}
       ERL_AFLAGS: -proto_dist inet_tcp
       ECTO_IPV6: "false"
+      DB_IP_VERSION: ipv4
       DNS_NODES: "''"
       RLIMIT_NOFILE: "10000"
       APP_NAME: realtime
@@ -479,7 +485,7 @@ services:
     image: supabase/supavisor:2.5.7
     restart: unless-stopped
     ports:
-      - ${POSTGRES_PORT}:5432
+      - 54321:5432
       - ${POOLER_PROXY_PORT_TRANSACTION}:6543
     volumes:
       - ./volumes/pooler/pooler.exs:/etc/pooler/pooler.exs:ro,z
