@@ -4,9 +4,9 @@
 
 ## Architecture Overview
 
-Kingdom services authenticate through Kong API Gateway, which validates JWT tokens and enforces Row Level Security (RLS) at the database level.
+Kingdom services authenticate through Kong API Gateway, which routes requests to GoTrue and PostgREST. JWTs for data access are validated by PostgREST, and Row Level Security (RLS) is enforced by PostgreSQL.
 
-```
+```text
 ┌─────────────┐      ┌──────────────┐      ┌─────────────┐
 │   Client    │──────│  Kong API    │──────│  PostgREST  │
 │  (Frontend) │ JWT  │   Gateway    │ JWT  │   (RLS)     │
@@ -21,7 +21,7 @@ Kingdom services authenticate through Kong API Gateway, which validates JWT toke
                                            │  PostgreSQL │
                                            │   (RLS)     │
                                            └─────────────┘
-```
+```text
 
 ## Port Reference
 
@@ -59,7 +59,7 @@ async def your_endpoint(
     # RLS automatically filters by user's access
     data = client.table("your_table").select("*").execute()
     return data.data
-```
+```text
 
 ## Shared Module
 
@@ -122,7 +122,7 @@ TOKEN="your-jwt-token"
 curl -H "Authorization: Bearer $TOKEN" \
      -H "Content-Type: application/json" \
      https://your-service/api/endpoint
-```
+```text
 
 ## Troubleshooting
 

@@ -37,7 +37,7 @@ services:
       POSTGRES_PORT: ${POSTGRES_PORT}
       POSTGRES_DB: ${POSTGRES_DB}
       PG_META_CRYPTO_KEY: ${PG_META_CRYPTO_KEY}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD_URLENCODED}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
 
       DEFAULT_ORGANIZATION_NAME: ${STUDIO_DEFAULT_ORGANIZATION}
       DEFAULT_PROJECT_NAME: ${STUDIO_DEFAULT_PROJECT}
@@ -117,7 +117,7 @@ services:
       API_EXTERNAL_URL: ${API_EXTERNAL_URL}
 
       GOTRUE_DB_DRIVER: postgres
-      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD_URLENCODED}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD_URLENCODED:-${POSTGRES_PASSWORD}}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
 
       GOTRUE_SITE_URL: ${SITE_URL}
       GOTRUE_URI_ALLOW_LIST: ${ADDITIONAL_REDIRECT_URLS}
@@ -130,7 +130,7 @@ services:
       GOTRUE_JWT_SECRET: ${JWT_SECRET}
 
       GOTRUE_EXTERNAL_EMAIL_ENABLED: ${ENABLE_EMAIL_SIGNUP}
-      GOTRUE_EXTERNAL_EMAIL_ALLOWED_DOMAINS: bryantconsultants.com
+      GOTRUE_EXTERNAL_EMAIL_ALLOWED_DOMAINS: ${GOTRUE_ALLOWED_DOMAINS:-bryantconsultants.com}
       GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: ${ENABLE_ANONYMOUS_USERS}
       GOTRUE_MAILER_AUTOCONFIRM: ${ENABLE_EMAIL_AUTOCONFIRM}
 
@@ -209,7 +209,7 @@ services:
     # IPv6 fix: host has no IPv6 kernel support, stock image hardcodes socket_opts: [:inet6]
     # Patch at startup so it survives Realtime version upgrades (no version-pinned mount)
     entrypoint: ["/usr/bin/tini", "-s", "-g", "--"]
-    command: ["sh", "-c", "sed -i s/inet6/inet/g /app/releases/*/runtime.exs && exec /app/run.sh /app/bin/server"]
+    command: ["sh", "-ec", "sed -i /socket_opts/s/inet6/inet/ /app/releases/*/runtime.exs && exec /app/run.sh /app/bin/server"]
     healthcheck:
       test:
         [
@@ -497,7 +497,7 @@ services:
     image: supabase/supavisor:2.7.4
     restart: unless-stopped
     ports:
-      - 54321:5432
+      - ${POOLER_PROXY_PORT_SESSION:-54321}:5432
       - ${POOLER_PROXY_PORT_TRANSACTION}:6543
     volumes:
       - ./volumes/pooler/pooler.exs:/etc/pooler/pooler.exs:ro,z
