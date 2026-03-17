@@ -206,10 +206,10 @@ services:
         condition: service_healthy
       analytics:
         condition: service_healthy
-    volumes:
-      # Patched runtime.exs: changed socket_opts from [:inet6] to [:inet]
-      # because this host has no IPv6 kernel support (:eafnosupport)
-      - ./volumes/realtime/runtime.exs:/app/releases/2.76.5/runtime.exs:Z
+    # IPv6 fix: host has no IPv6 kernel support, stock image hardcodes socket_opts: [:inet6]
+    # Patch at startup so it survives Realtime version upgrades (no version-pinned mount)
+    entrypoint: ["/usr/bin/tini", "-s", "-g", "--"]
+    command: ["sh", "-c", "sed -i s/inet6/inet/g /app/releases/*/runtime.exs && exec /app/run.sh /app/bin/server"]
     healthcheck:
       test:
         [
